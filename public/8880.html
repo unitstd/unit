@@ -190,6 +190,51 @@ label.f{display:block;font-size:14px;color:var(--soft);margin-bottom:7px}
   .grid,.info,.modal .grid{grid-template-columns:1fr}.stat b{font-size:26px}.tabs{width:100%;overflow-x:auto}.tab{padding:0 12px}
   .tools #addBtn{width:100%;justify-content:center;padding:0 8px}.stat.hot{grid-column:1/-1}.tab{white-space:nowrap;flex:none}.cb{padding:6px 16px 20px}
 }
+
+/* ===== قواعد المقطع: داشبورد ما يبين إنه مسوّى بالـAI ===== */
+/* 1) لا تدرّجات: خلفية ولون واحد ثابت */
+.aura{display:none}
+html,body{background:var(--bg)}
+/* 4) حدود رفيعة بدل الزوايا الكبيرة والظلال؛ الظل بس للعناصر الطافية (الشريط العلوي والنافذة) */
+.stat,.card,.box,.none,.tabs,.login,.thumb{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.stat,.card,.none{border-radius:12px}
+.box{border-radius:10px}
+.tabs,.in,.ghost,.del,.thumb{border-radius:8px}
+.tab{border-radius:6px}
+.btn{border-radius:8px;box-shadow:none;padding:0 18px}
+.btn:hover{transform:none;box-shadow:none;background:#000}
+.card:hover{box-shadow:none;border-color:#ddd3c9}
+.card.open{box-shadow:none;border-color:#d8ccc0}
+.thumb:hover{transform:none;border-color:#d8ccc0}
+.login{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.login .in{border-radius:8px}
+.modal form{border-radius:14px}
+.search .in,#addBtn{border-radius:8px;height:46px}
+.tab{height:36px}
+/* 2) لا أيقونات في مربعات ملوّنة: الرقم هو البطل */
+.btn i,.sec::before,.stat small i{display:none}
+.av{display:none}
+.ch{grid-template-columns:1fr auto auto auto}
+#addBtn{padding:0 16px;gap:6px}
+#addBtn::before{content:"+";font-size:18px;line-height:1;color:var(--o)}
+.chev{background:none}
+.card.open .chev{background:none}
+/* 3) رقم أساسي كبير، والباقي ثانوي */
+.stats{grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:12px}
+.stat{background:#fff;border:1px solid var(--line);padding:18px 20px}
+.stat.main{grid-row:span 2;display:flex;flex-direction:column;padding:24px 26px}
+.stat.main b{font-size:64px;line-height:1.1;margin-top:auto;padding-top:22px}
+.stat.main .bar{height:4px;background:var(--card);margin-top:18px}
+.stat.main .bar span{background:var(--o)}
+.stat.main .cap{font-size:14px;color:var(--soft);margin-top:10px}
+.stat b{font-size:30px;margin-top:4px}
+.stat small{color:var(--soft);display:block}
+/* 5) اكتب الفترة، والأرقام بعرض ثابت */
+.stat .per{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.stat b,.money b,.money small,.box li span:last-child,.tab span,.cap{font-family:'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;font-weight:500;letter-spacing:-.01em}
+.money{min-width:130px}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat.main{grid-column:1/-1;grid-row:auto}}
+@media (max-width:760px){.stat.main b{font-size:46px}.ch{grid-template-columns:1fr auto}.ch .pill{grid-column:1;justify-self:start}.ch .money{grid-column:2;grid-row:1/span 2}}
 </style>
 </head>
 <body>
@@ -210,9 +255,9 @@ label.f{display:block;font-size:14px;color:var(--soft);margin-bottom:7px}
   <div id="app" hidden>
 
     <div class="stats">
-      <div class="stat hot"><small><i></i>إجمالي المبالغ</small><b id="sTotal"></b><div class="bar"><span id="sBar" style="width:0"></span></div></div>
-      <div class="stat"><small><i></i>المدفوع</small><b id="sPaid"></b></div>
-      <div class="stat"><small><i></i>طلبات جديدة</small><b id="sNew">0</b></div>
+      <div class="stat main"><small>إجمالي المبالغ<span class="per">كل الطلبات حتى اليوم، بدون الملغية</span></small><b id="sTotal"></b><div class="bar"><span id="sBar" style="width:0"></span></div><p class="cap" id="sCap"></p></div>
+      <div class="stat"><small>المدفوع<span class="per">كل الطلبات حتى اليوم</span></small><b id="sPaid"></b></div>
+      <div class="stat"><small>طلبات جديدة<span class="per">بانتظار المراجعة الآن</span></small><b id="sNew">0</b></div>
     </div>
 
     <div class="tools">
@@ -221,7 +266,7 @@ label.f{display:block;font-size:14px;color:var(--soft);margin-bottom:7px}
         <input class="in" id="q" placeholder="ابحث بالاسم أو المشروع أو الرقم">
       </div>
       <div class="tabs" id="tabs"></div>
-      <button class="btn" id="addBtn"><span>إضافة عميل</span><i>+</i></button>
+      <button class="btn" id="addBtn"><span>إضافة عميل</span></button>
     </div>
     <div id="list"></div>
   </div>
@@ -302,7 +347,9 @@ function render() {
   const total = live.reduce((s, c) => s + c.amount, 0), paid = live.reduce((s, c) => s + c.paid, 0);
   moneyEl($('#sTotal'), total); moneyEl($('#sPaid'), paid);
   $('#sNew').textContent = CLIENTS.filter(c => c.status === 'new').length;
-  requestAnimationFrame(() => $('#sBar').style.width = (total ? Math.min(100, paid / total * 100) : 0) + '%');
+  const pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0;
+  requestAnimationFrame(() => $('#sBar').style.width = pct + '%');
+  $('#sCap').replaceChildren('تم تحصيل ', el('bdi', null, pct + '%'));
   tabs.querySelectorAll('.tab').forEach(t => { t.querySelector('span').textContent = t.dataset.k === 'all' ? CLIENTS.length : CLIENTS.filter(c => c.status === t.dataset.k).length; });
 
   const q = $('#q').value.trim().toLowerCase();
@@ -337,7 +384,6 @@ function fileThumb(f) {
 function card(c) {
   const box = el('div', 'card' + (c.id === openId ? ' open' : ''));
   const h = el('div', 'ch');
-  h.append(el('div', 'av', (c.name || '؟').trim().charAt(0)));
   const who = el('div', 'who');
   const meta = el('small');
   [c.project, c.packageName, new Date(c.createdAt).toLocaleDateString('ar-EG-u-nu-latn')].filter(Boolean).forEach((t, i) => { if (i) meta.append(el('span', 'dot')); meta.append(el('span', null, t)); });

@@ -5,6 +5,7 @@ create table if not exists public.clients (
   data jsonb not null
 );
 alter table public.clients enable row level security;
+grant all on table public.clients to service_role;
 
 insert into storage.buckets (id, name, public)
 values ('uploads', 'uploads', false)
