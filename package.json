@@ -1,0 +1,18 @@
+{
+  "name": "unit-client-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "نموذج طلب موقع لعملاء يونِت + صفحة إدارة",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.0"
+  }
+}
